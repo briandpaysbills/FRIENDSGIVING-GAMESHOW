@@ -1,0 +1,1047 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Ultimate Retro Trivia – Live Game Edition</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: "Verdana", "Trebuchet MS", sans-serif;
+      background: linear-gradient(135deg, #ff7ac4, #6ee7ff);
+      color: #111;
+    }
+
+    .wrapper {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 24px 16px 48px;
+    }
+
+    h1 {
+      text-align: center;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      font-size: 1.8rem;
+      color: #fff;
+      text-shadow: 0 0 6px #000;
+      margin-bottom: 4px;
+    }
+
+    .subtitle {
+      text-align: center;
+      color: #fdfdfd;
+      font-size: 0.95rem;
+      margin-bottom: 24px;
+      text-shadow: 0 0 4px rgba(0, 0, 0, 0.5);
+    }
+
+    .info-bar {
+      background: rgba(0, 0, 0, 0.6);
+      color: #fefefe;
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 0.9rem;
+      margin-bottom: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .info-bar span {
+      margin-right: 8px;
+    }
+
+    .pill {
+      background: #ffdd00;
+      color: #000;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-weight: bold;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      box-shadow: 0 0 6px rgba(0, 0, 0, 0.5);
+    }
+
+    #rewind-display {
+      font-weight: bold;
+      color: #ffdd00;
+    }
+
+    .nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 20px;
+      justify-content: center;
+    }
+
+    .nav button {
+      border: none;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: #222;
+      color: #fdfdfd;
+      font-size: 0.8rem;
+      cursor: pointer;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      box-shadow: 0 3px 0 #ffdd00;
+      transition: transform 0.1s ease, box-shadow 0.1s ease, background 0.1s ease;
+    }
+
+    .nav button:hover {
+      transform: translateY(1px);
+      box-shadow: 0 1px 0 #ffdd00;
+      background: #444;
+    }
+
+    .nav button:active {
+      transform: translateY(2px);
+      box-shadow: 0 0 0 #ffdd00;
+    }
+
+    .person-section {
+      background: rgba(255, 255, 255, 0.9);
+      border-radius: 18px;
+      padding: 14px 16px 18px;
+      margin-bottom: 16px;
+      box-shadow: 0 6px 0 rgba(0, 0, 0, 0.25);
+      border: 2px solid #000;
+      position: relative;
+    }
+
+    .person-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+    }
+
+    .person-name {
+      font-weight: 900;
+      font-size: 1.1rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .person-tag {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      background: #000;
+      color: #fff;
+      padding: 3px 7px;
+      border-radius: 6px;
+    }
+
+    .person-section[data-person="Jason"] { background: linear-gradient(135deg, #ffe8f5, #fff); }
+    .person-section[data-person="Yvette"] { background: linear-gradient(135deg, #e3f0ff, #fff); }
+    .person-section[data-person="Melissa"] { background: linear-gradient(135deg, #fff3da, #fff); }
+    .person-section[data-person="Stephanie"] { background: linear-gradient(135deg, #f3ffe4, #fff); }
+    .person-section[data-person="Eliot"] { background: linear-gradient(135deg, #f5e9ff, #fff); }
+    .person-section[data-person="Nelson"] { background: linear-gradient(135deg, #e9fffd, #fff); }
+    .person-section[data-person="Cindy"] { background: linear-gradient(135deg, #fff0f0, #fff); }
+    .person-section[data-person="Jose"] { background: linear-gradient(135deg, #f9f9ff, #fff); }
+    .person-section[data-person="Donna"] { background: linear-gradient(135deg, #fffbe7, #fff); }
+    .person-section[data-person="Mike"] { background: linear-gradient(135deg, #e7fff6, #fff); }
+    .person-section[data-person="Brian"] { background: linear-gradient(135deg, #fbe7ff, #fff); }
+
+    .chevron {
+      font-size: 1.2rem;
+      transition: transform 0.2s ease;
+    }
+
+    .person-section.collapsed .chevron {
+      transform: rotate(-90deg);
+    }
+
+    .questions {
+      margin-top: 10px;
+    }
+
+    .question-card {
+      background: rgba(255, 255, 255, 0.95);
+      border-radius: 12px;
+      padding: 10px 10px 8px;
+      margin-bottom: 10px;
+      border: 1px solid #ccc;
+    }
+
+    .question-text {
+      font-size: 0.9rem;
+      margin-bottom: 6px;
+    }
+
+    .options {
+      font-size: 0.9rem;
+      margin-left: 4px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .option {
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      cursor: pointer;
+      user-select: none;
+      transition: background 0.15s ease, transform 0.05s ease, box-shadow 0.1s ease;
+      background: #f7f7f7;
+    }
+
+    .option:hover {
+      background: #eee;
+    }
+
+    .option.selected {
+      background: #ffdd00;
+      border-color: #000;
+      box-shadow: 0 0 0 2px #000;
+      transform: translateY(1px);
+    }
+
+    .option span.letter {
+      font-weight: bold;
+      margin-right: 4px;
+    }
+
+    .footer-note {
+      text-align: center;
+      margin-top: 24px;
+      font-size: 0.8rem;
+      color: #111;
+      background: rgba(255, 255, 255, 0.85);
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 2px dashed #000;
+    }
+
+    @media (max-width: 600px) {
+      .wrapper {
+        padding: 16px 10px 32px;
+      }
+
+      h1 {
+        font-size: 1.4rem;
+      }
+
+      .question-card {
+        padding: 8px;
+      }
+
+      .option {
+        padding: 10px 12px;
+      }
+
+      .info-bar {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrapper">
+    <h1>Ultimate Retro Trivia</h1>
+    <div class="subtitle">Tap Your Answers – Host Reveals Later</div>
+
+    <div class="info-bar">
+      <span>Total Questions: <strong>43</strong></span>
+      <span id="rewind-display">Rewinds left: 2</span>
+      <span class="pill">Tap once to answer – only 2 rewinds!</span>
+    </div>
+
+    <div class="nav">
+      <button data-jump="Jason">Jason</button>
+      <button data-jump="Yvette">Yvette</button>
+      <button data-jump="Melissa">Melissa</button>
+      <button data-jump="Stephanie">Stephanie</button>
+      <button data-jump="Eliot">Eliot</button>
+      <button data-jump="Nelson">Nelson</button>
+      <button data-jump="Cindy">Cindy</button>
+      <button data-jump="Jose">Jose</button>
+      <button data-jump="Donna">Donna</button>
+      <button data-jump="Mike">Mike</button>
+      <button data-jump="Brian">Brian</button>
+    </div>
+
+    <!-- JASON -->
+    <section class="person-section" data-person="Jason" id="Jason">
+      <div class="person-header">
+        <div>
+          <div class="person-name">Jason</div>
+          <div class="person-tag">Trivia Legend</div>
+        </div>
+        <div class="chevron">▶</div>
+      </div>
+      <div class="questions">
+        <div class="question-card" data-question-id="q1">
+          <div class="question-text">
+            1. If Jason had been born just one day earlier, what would be different about him?
+          </div>
+          <div class="options">
+            <div class="option" data-letter="A"><span class="letter">A)</span> His favorite holiday</div>
+            <div class="option" data-letter="B"><span class="letter">B)</span> His first name</div>
+            <div class="option" data-letter="C"><span class="letter">C)</span> His eye color</div>
+            <div class="option" data-letter="D"><span class="letter">D)</span> His middle name</div>
+          </div>
+        </div>
+
+        <div class="question-card" data-question-id="q2">
+          <div class="question-text">
+            2. How old is Jason’s wallet, the one that has survived everything with him?
+          </div>
+          <div class="options">
+            <div class="option" data-letter="A"><span class="letter">A)</span> 5 years old</div>
+            <div class="option" data-letter="B"><span class="letter">B)</span> 10 years old</div>
+            <div class="option" data-letter="C"><span class="letter">C)</span> 16 years old</div>
+            <div class="option" data-letter="D"><span class="letter">D)</span> 25 years old</div>
+          </div>
+        </div>
+
+        <div class="question-card" data-question-id="q3">
+          <div class="question-text">
+            3. What was Jason’s first job in high school?
+          </div>
+          <div class="options">
+            <div class="option" data-letter="A"><span class="letter">A)</span> Lifeguard</div>
+            <div class="option" data-letter="B"><span class="letter">B)</span> Traveling pickle salesman</div>
+            <div class="option" data-letter="C"><span class="letter">C)</span> Movie theater usher</div>
+            <div class="option" data-letter="D"><span class="letter">D)</span> Ice cream truck helper</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- YVETTE -->
+    <section class="person-section collapsed" data-person="Yvette" id="Yvette">
+      <div class="person-header">
+        <div>
+          <div class="person-name">Yvette</div>
+          <div class="person-tag">Plot Twist Queen</div>
+        </div>
+        <div class="chevron">▶</div>
+      </div>
+      <div class="questions">
+        <div class="question-card" data-question-id="q4">
+          <div class="question-text">
+            4. What did Yvette’s professor basically tell her about being an accountant?
+          </div>
+          <div class="options">
+            <div class="option" data-letter="A"><span class="letter">A)</span> She’d be famous</div>
+            <div class="option" data-letter="B"><span class="letter">B)</span> She’d work a lot and make money for bigger companies</div>
+            <div class="option" data-letter="C"><span class="letter">C)</span> She’d never get hired</div>
+            <div class="option" data-letter="D"><span class="letter">D)</span> She should switch to acting</div>
+          </div>
+        </div>
+
+        <div class="question-card" data-question-id="q5">
+          <div class="question-text">
+            5. How did Yvette mispronounce “chorizo” growing up?
+          </div>
+          <div class="options">
+            <div class="option" data-letter="A"><span class="letter">A)</span> Cho-ree-zo</div>
+            <div class="option" data-letter="B"><span class="letter">B)</span> Chor-ee-so</div>
+            <div class="option" data-letter="C"><span class="letter">C)</span> Core-so</div>
+            <div class="option" data-letter="D"><span class="letter">D)</span> Chur-iz-oh</div>
+          </div>
+        </div>
+
+        <div class="question-card" data-question-id="q6">
+          <div class="question-text">
+            6. Why did Yvette celebrate her birthday on the wrong day?
+          </div>
+          <div class="options">
+            <div class="option" data-letter="A"><span class="letter">A)</span> Her friends pranked her</div>
+            <div class="option" data-letter="B"><span class="letter">B)</span> Her mom mixed up the dates</div>
+            <div class="option" data-letter="C"><span class="letter">C)</span> Time zone confusion</div>
+            <div class="option" data-letter="D"><span class="letter">D)</span> She misread the calendar</div>
+          </div>
+        </div>
+
+        <div class="question-card" data-question-id="q7">
+          <div class="question-text">
+            7. Why did Yvette end up being voted “Class Flirt” in high school?
+          </div>
+          <div class="options">
+            <div class="option" data-letter="A"><span class="letter">A)</span> She campaigned for it</div>
+            <div class="option" data-letter="B"><span class="letter">B)</span> Her friends dared everyone to vote for her</div>
+            <div class="option" data-letter="C"><span class="letter">C)</span> The original winner backed out after her boyfriend made a fuss</div>
+            <div class="option" data-letter="D"><span class="letter">D)</span> Teachers chose her</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MELISSA -->
+    <section class="person-section collapsed" data-person="Melissa" id="Melissa">
+      <div class="person-header">
+        <div>
+          <div class="person-name">Melissa</div>
+          <div class="person-tag">Story Mode Activated</div>
+        </div>
+        <div class="chevron">▶</div>
+      </div>
+      <div class="questions">
+        <div class="question-card" data-question-id="q8">
+          <div class="question-text">
+            8. Who inspired Melissa’s middle name, Eugenia?
+          </div>
+          <div class="options">
+            <div class="option" data-letter="A"><span class="letter">A)</span> A movie character</div>
+            <div class="option" data-letter="B"><span class="letter">B)</span> Her grandmother</div>
+            <div class="option" data-letter="C"><span class="letter">C)</span> A favorite teacher</div>
+            <div class="option" data-letter="D"><span class="letter">D)</span> A family friend</div>
+          </div>
+        </div>
+
+        <div class="question-card" data-question-id="q9">
+          <div class="question-text">
+            9. Why was Melissa denied when she tried to donate blood?
+          </div>
+          <div class="options">
+            <div class="option" data-letter="A"><span class="letter">A)</span> She fainted</div>
+            <div class="option" data-letter="B"><span class="letter">B)</span> She was late</div>
+            <div class="option" data-letter="C"><span class="letter">C)</span> She went in fasting</div>
+            <div class="option" data-letter="D"><span class="letter">D)</span> She had the wrong ID</div>
+          </div>
+        </div>
+
+        <div class="question-card" data-question-id="q10">
+          <div class="question-text">
+            10. What cool thing did Melissa get even though she couldn’t donate blood?
+          </div>
+          <div class="options">
+            <div class="option" data-letter="A"><span class="letter">A)</span> A free T-shirt</div>
+            <div class="option" data-letter="B"><span class="letter">B)</span> Free tickets to a Mets game</div>
+            <div class="option" data-letter="C"><span class="letter">C)</span> A gift card</div>
+            <div class="option" data-letter="D"><span class="letter">D)</span> A trophy</div>
+          </div>
+        </div>
+
+        <div class="question-card" data-question-id="q11">
+          <div class="question-text">
+            11. What happened when Melissa and her friend lit fireworks behind Walmart at age 15?
+          </div>
+          <div class="options">
+            <div class="option" data-letter="A"><span class="letter">A)</span> Nothing at all</div>
+            <div class="option" data-letter="B"><span class="letter">B)</span> They got hired to do a show</div>
+            <div class="option" data-letter="C"><span class="letter">C)</span> Neighbors called the cops</div>
+            <div class="option" data-letter="D"><span class="letter">D)</span> The store gave them coupons</div>
+          </div>
+        </div>
+
+        <div class="question-card" data-question-id="q12">
+          <div class="question-text">
+            12. Where did Melissa work for her first job at age 17?
+          </div>
+          <div class="options">
+            <div class="option" data-letter="A"><span class="letter">A)</span> A movie theater</div>
+            <div class="option" data-letter="B"><span class="letter">B)</span> A nursing home</div>
+            <div class="option" data-letter="C"><span class="letter">C)</span> A clothing store</div>
+            <div class="option" data-letter="D"><span class="letter">D)</span> A fast-food restaurant</div>
+          </div>
+        </div>
+
+        <div class="question-card" data-question-id="q13">
+          <div class="question-text">
+            13. What movie do Melissa and her brother watch every Thanksgiving as their tradition?
+          </div>
+          <div class="options">
+            <div class="option" data-letter="A"><span class="letter">A)</span> Home Alone</div>
+            <div class="option" data-letter="B"><span class="letter">B)</span> Miracle on 34th Street</div>
+            <div class="option" data-letter="C"><span class="letter">C)</span> Elf</div>
+            <div class="option" data-letter="D"><span class="letter">D)</span> The Grinch</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEPHANIE -->
+    <section class="person-section collapsed" data-person="Stephanie" id="Stephanie">
+      <div class="person-header">
+        <div>
+          <div class="person-name">Stephanie</div>
+          <div class="person-tag">Chaos But Organized</div>
+        </div>
+        <div class="chevron">▶</div>
+      </div>
+      <div class="questions">
+        <div class="question-card" data-question-id="q14">
+          <div class="question-text">
+            14. Which common food smell does Stephanie really dislike?
+          </div>
+          <div class="options">
+            <div class="option" data-letter="A"><span class="letter">A)</span> Popcorn</div>
+            <div class="option" data-letter="B"><span class="letter">B)</span> Bacon</div>
+            <div class="option" data-letter="C"><span class="letter">C)</span> Coffee</div>
+            <div class="option" data-letter="D"><span class="letter">D)</span> Chocolate</div>
+          </div>
+        </div>
+
+        <div class="question-card" data-question-id="q15">
+          <div class="question-text">
+            15. What unusual physical trick can Stephanie do?
+          </div>
+          <div class="options">
+            <div class="option" data-letter="A"><span class="letter">A)</span> Wiggle her ears</div>
+            <div class="option" data-letter="B"><span class="letter">B)</span> Pop out her right shoulder</div>
+            <div class="option" data-letter="C"><span class="letter">C)</span> Touch her nose with her tongue</div>
+            <div class="option" data-letter="D"><span class="letter">D)</span> Cross one eye at a time</div>
+          </div>
+        </div>
+
+        <div class="question-card" data-question-id="q16">
+          <div class="question-text">
+            16. What morning routine does Stephanie absolutely have to complete?
+          </div>
+          <div class="options">
+            <div class="option" data-letter="A"><span class="letter">A)</span> Stretching</div>
+            <div class="option" data-letter="B"><span class="letter">B)</span> Making the bed</div>
+            <div class="option" data-letter="C"><span class="letter">C)</span> Journaling</div>
+            <div class="option" data-letter="D"><span class="letter">D)</span> Checking social media</div>
+          </div>
+        </div>
+
+        <div class="question-card" data-question-id="q17">
+          <div class="question-text">
+            17. How does Stephanie feel about bugs?
+          </div>
+          <div class="options">
+            <div class="option" data-letter="A"><span class="letter">A)</span> Terrified of them</div>
+            <div class="option" data-letter="B"><span class="letter">B)</span> Screams and runs</div>
+            <div class="option" data-letter="C"><span class="letter">C)</span> Not scared at all</div>
+            <div class="option" data-letter="D"><span class="letter">D)</span> Only scared of butterflies</div>
+          </div>
+        </div>
+
+        <div class="question-card" data-question-id="q18">
+          <div class="question-text">
+            18. What does Stephanie need when she’s in the car?
+          </div>
+          <div class="options">
+            <div class="option" data-letter="A"><span class="letter">A)</span> Total silence</div>
+            <div class="option" data-letter="B"><span class="letter">B)</span> Music playing</div>
+            <div class="option" data-letter="C"><span class="letter">C)</span> All windows open</div>
+            <div class="option" data-letter="D"><span class="letter">D)</span> Snacks at all times</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ELIOT -->
+    <section class="person-section collapsed" data-person="Eliot" id="Eliot">
+      <div class="person-header">
+        <div>
+          <div class="person-name">Eliot</div>
+          <div class="person-tag">Pop-Top Pro</div>
+        </div>
+        <div class="chevron">▶</div>
+      </div>
+      <div class="questions">
+        <div class="question-card" data-question-id="q19">
+          <div class="question-text">
+            19. What unusual item does Eliot collect?
+          </div>
+          <div class="options">
+            <div class="option" data-letter="A"><span class="letter">A)</span> Bottle caps</div>
+            <div class="option" data-letter="B"><span class="letter">B)</span> Pop Tops</div>
+            <div class="option" data-letter="C"><span class="letter">C)</span> Stickers</div>
+            <div class="option" data-letter="D"><span class="letter">D)</span> Ticket stubs</div>
+          </div>
+        </div>
+
+        <div class="question-card" data-question-id="q20">
+          <div class="question-text">
+            20. Where has Eliot appeared publicly?
+          </div>
+          <div class="options">
+            <div class="option" data-letter="A"><span class="letter">A)</span> On a cereal box</div>
+            <div class="option" data-letter="B"><span class="letter">B)</span> On television and in a newspaper</div>
+            <div class="option" data-letter="C"><span class="letter">C)</span> In a music video</div>
+            <div class="option" data-letter="D"><span class="letter">D)</span> On a billboard</div>
+          </div>
+        </div>
+
+        <div class="question-card" data-question-id="q21">
+          <div class="question-text">
+            21. What kind of pop-culture lines does Eliot know very well?
+          </div>
+          <div class="options">
+            <div class="option" data-letter="A"><span class="letter">A)</span> Shakespeare quotes</div>
+            <div class="option" data-letter="B"><span class="letter">B)</span> Real Housewives funny catchphrases</div>
+            <div class="option" data-letter="C"><span class="letter">C)</span> Movie trailer voiceovers</div>
+            <div class="option" data-letter="D"><span class="letter">D)</span> Commercial jingles</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- NELSON -->
+    <section class="person-section collapsed" data-person="Nelson" id="Nelson">
+      <div class="person-header">
+        <div>
+          <div class="person-name">Nelson</div>
+          <div class="person-tag">Language & Fire Lore</div>
+        </div>
+        <div class="chevron">▶</div>
+      </div>
+      <div class="questions">
+        <div class="question-card" data-question-id="q22">
+          <div class="question-text">
+            22. How many languages can Nelson speak (including ASL)?
+          </div>
+          <div class="options">
+            <div class="option" data-letter="A"><span class="letter">A)</span> 2</div>
+            <div class="option" data-letter="B"><span class="letter">B)</span> 3</div>
+            <div class="option" data-letter="C"><span class="letter">C)</span> 4</div>
+            <div class="option" data-letter="D"><span class="letter">D)</span> 5</div>
+          </div>
+        </div>
+
+        <div class="question-card" data-question-id="q23">
+          <div class="question-text">
+            23. Why was Nelson’s mom in the news twice?
+          </div>
+          <div class="options">
+            <div class="option" data-letter="A"><span class="letter">A)</span> She won the lottery</div>
+            <div class="option" data-letter="B"><span class="letter">B)</span> She was in a cooking contest</div>
+            <div class="option" data-letter="C"><span class="letter">C)</span> Because of a fire</div>
+            <div class="option" data-letter="D"><span class="letter">D)</span> She rescued animals</div>
+          </div>
+        </div>
+
+        <div class="question-card" data-question-id="q24">
+          <div class="question-text">
+            24. What is Nelson’s blood type?
+          </div>
+          <div class="options">
+            <div class="option" data-letter="A"><span class="letter">A)</span> A positive</div>
+            <div class="option" data-letter="B"><span class="letter">B)</span> B positive</div>
+            <div class="option" data-letter="C"><span class="letter">C)</span> O negative</div>
+            <div class="option" data-letter="D"><span class="letter">D)</span> AB positive</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CINDY -->
+    <section class="person-section collapsed" data-person="Cindy" id="Cindy">
+      <div class="person-header">
+        <div>
+          <div class="person-name">Cindy</div>
+          <div class="person-tag">Sky & City Vibes</div>
+        </div>
+        <div class="chevron">▶</div>
+      </div>
+      <div class="questions">
+        <div class="question-card" data-question-id="q25">
+          <div class="question-text">
+            25. What famous building is Cindy’s favorite?
+          </div>
+          <div class="options">
+            <div class="option" data-letter="A"><span class="letter">A)</span> Eiffel Tower</div>
+            <div class="option" data-letter="B"><span class="letter">B)</span> Empire State Building</div>
+            <div class="option" data-letter="C"><span class="letter">C)</span> Big Ben</div>
+            <div class="option" data-letter="D"><span class="letter">D)</span> Leaning Tower of Pisa</div>
+          </div>
+        </div>
+
+        <div class="question-card" data-question-id="q26">
+          <div class="question-text">
+            26. What does it mean when Cindy says she has “official wings”?
+          </div>
+          <div class="options">
+            <div class="option" data-letter="A"><span class="letter">A)</span> She skydives</div>
+            <div class="option" data-letter="B"><span class="letter">B)</span> She’s a certified flight attendant</div>
+            <div class="option" data-letter="C"><span class="letter">C)</span> She’s a pilot</div>
+            <div class="option" data-letter="D"><span class="letter">D)</span> She collects wing pins</div>
+          </div>
+        </div>
+
+        <div class="question-card" data-question-id="q27">
+          <div class="question-text">
+            27. Cindy once lived in which peach-loving state?
+          </div>
+          <div class="options">
+            <div class="option" data-letter="A"><span class="letter">A)</span> Florida</div>
+            <div class="option" data-letter="B"><span class="letter">B)</span> Georgia</div>
+            <div class="option" data-letter="C"><span class="letter">C)</span> Alabama</div>
+            <div class="option" data-letter="D"><span class="letter">D)</span> South Carolina</div>
+          </div>
+        </div>
+
+        <div class="question-card" data-question-id="q28">
+          <div class="question-text">
+            28. What kind of chicken does Cindy refuse to eat?
+          </div>
+          <div class="options">
+            <div class="option" data-letter="A"><span class="letter">A)</span> Fried chicken</div>
+            <div class="option" data-letter="B"><span class="letter">B)</span> Chicken with bones</div>
+            <div class="option" data-letter="C"><span class="letter">C)</span> Spicy chicken</div>
+            <div class="option" data-letter="D"><span class="letter">D)</span> Grilled chicken</div>
+          </div>
+        </div>
+
+        <div class="question-card" data-question-id="q29">
+          <div class="question-text">
+            29. What part of the ocean scares Cindy?
+          </div>
+          <div class="options">
+            <div class="option" data-letter="A"><span class="letter">A)</span> Tides</div>
+            <div class="option" data-letter="B"><span class="letter">B)</span> Waves</div>
+            <div class="option" data-letter="C"><span class="letter">C)</span> Going too far out</div>
+            <div class="option" data-letter="D"><span class="letter">D)</span> Seaweed</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- JOSE -->
+    <section class="person-section collapsed" data-person="Jose" id="Jose">
+      <div class="person-header">
+        <div>
+          <div class="person-name">Jose</div>
+          <div class="person-tag">Pizza & Playlists</div>
+        </div>
+        <div class="chevron">▶</div>
+      </div>
+      <div class="questions">
+        <div class="question-card" data-question-id="q30">
+          <div class="question-text">
+            30. Which popular sweet does Jose not like?
+          </div>
+          <div class="options">
+            <div class="option" data-letter="A"><span class="letter">A)</span> Ice cream</div>
+            <div class="option" data-letter="B"><span class="letter">B)</span> Chocolate</div>
+            <div class="option" data-letter="C"><span class="letter">C)</span> Donuts</div>
+            <div class="option" data-letter="D"><span class="letter">D)</span> Brownies</div>
+          </div>
+        </div>
+
+        <div class="question-card" data-question-id="q31">
+          <div class="question-text">
+            31. What kind of music does Jose like?
+          </div>
+          <div class="options">
+            <div class="option" data-letter="A"><span class="letter">A)</span> Country music</div>
+            <div class="option" data-letter="B"><span class="letter">B)</span> Jazz</div>
+            <div class="option" data-letter="C"><span class="letter">C)</span> EDM</div>
+            <div class="option" data-letter="D"><span class="letter">D)</span> Opera</div>
+          </div>
+        </div>
+
+        <div class="question-card" data-question-id="q32">
+          <div class="question-text">
+            32. What food does Jose love?
+          </div>
+          <div class="options">
+            <div class="option" data-letter="A"><span class="letter">A)</span> Tacos</div>
+            <div class="option" data-letter="B"><span class="letter">B)</span> Pizza</div>
+            <div class="option" data-letter="C"><span class="letter">C)</span> Sushi</div>
+            <div class="option" data-letter="D"><span class="letter">D)</span> Salad</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- DONNA -->
+    <section class="person-section collapsed" data-person="Donna" id="Donna">
+      <div class="person-header">
+        <div>
+          <div class="person-name">Donna</div>
+          <div class="person-tag">Hip-Hop & Pickles</div>
+        </div>
+        <div class="chevron">▶</div>
+      </div>
+      <div class="questions">
+        <div class="question-card" data-question-id="q33">
+          <div class="question-text">
+            33. Donna loves music from which era?
+          </div>
+          <div class="options">
+            <div class="option" data-letter="A"><span class="letter">A)</span> 70s disco</div>
+            <div class="option" data-letter="B"><span class="letter">B)</span> 80s rock</div>
+            <div class="option" data-letter="C"><span class="letter">C)</span> 90s–00s hip hop</div>
+            <div class="option" data-letter="D"><span class="letter">D)</span> 60s folk</div>
+          </div>
+        </div>
+
+        <div class="question-card" data-question-id="q34">
+          <div class="question-text">
+            34. What dessert does Donna hate?
+          </div>
+          <div class="options">
+            <div class="option" data-letter="A"><span class="letter">A)</span> Ice cream cake</div>
+            <div class="option" data-letter="B"><span class="letter">B)</span> Cheesecake</div>
+            <div class="option" data-letter="C"><span class="letter">C)</span> Red velvet</div>
+            <div class="option" data-letter="D"><span class="letter">D)</span> Brownies</div>
+          </div>
+        </div>
+
+        <div class="question-card" data-question-id="q35">
+          <div class="question-text">
+            35. What snack does Donna like?
+          </div>
+          <div class="options">
+            <div class="option" data-letter="A"><span class="letter">A)</span> Chips</div>
+            <div class="option" data-letter="B"><span class="letter">B)</span> Pickles</div>
+            <div class="option" data-letter="C"><span class="letter">C)</span> Popcorn</div>
+            <div class="option" data-letter="D"><span class="letter">D)</span> Pretzels</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MIKE -->
+    <section class="person-section collapsed" data-person="Mike" id="Mike">
+      <div class="person-header">
+        <div>
+          <div class="person-name">Mike</div>
+          <div class="person-tag">Globe-Trotting Candle Guy</div>
+        </div>
+        <div class="chevron">▶</div>
+      </div>
+      <div class="questions">
+        <div class="question-card" data-question-id="q36">
+          <div class="question-text">
+            36. How often does Mike travel south each year?
+          </div>
+          <div class="options">
+            <div class="option" data-letter="A"><span class="letter">A)</span> Once a year</div>
+            <div class="option" data-letter="B"><span class="letter">B)</span> 5–15 times a year</div>
+            <div class="option" data-letter="C"><span class="letter">C)</span> Every weekend</div>
+            <div class="option" data-letter="D"><span class="letter">D)</span> Only on holidays</div>
+          </div>
+        </div>
+
+        <div class="question-card" data-question-id="q37">
+          <div class="question-text">
+            37. What kind of business did Mike have on Etsy?
+          </div>
+          <div class="options">
+            <div class="option" data-letter="A"><span class="letter">A)</span> Candle business</div>
+            <div class="option" data-letter="B"><span class="letter">B)</span> T-shirt printing</div>
+            <div class="option" data-letter="C"><span class="letter">C)</span> Jewelry making</div>
+            <div class="option" data-letter="D"><span class="letter">D)</span> Digital art</div>
+          </div>
+        </div>
+
+        <div class="question-card" data-question-id="q38">
+          <div class="question-text">
+            38. How many European countries did Mike visit in 10 months?
+          </div>
+          <div class="options">
+            <div class="option" data-letter="A"><span class="letter">A)</span> 2</div>
+            <div class="option" data-letter="B"><span class="letter">B)</span> 3</div>
+            <div class="option" data-letter="C"><span class="letter">C)</span> 5</div>
+            <div class="option" data-letter="D"><span class="letter">D)</span> 10</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- BRIAN -->
+    <section class="person-section collapsed" data-person="Brian" id="Brian">
+      <div class="person-header">
+        <div>
+          <div class="person-name">Brian</div>
+          <div class="person-tag">Karaoke & Memories</div>
+        </div>
+        <div class="chevron">▶</div>
+      </div>
+      <div class="questions">
+        <div class="question-card" data-question-id="q39">
+          <div class="question-text">
+            39. What song did Brian once sing for karaoke in front of a biker gang at a bar?
+          </div>
+          <div class="options">
+            <div class="option" data-letter="A"><span class="letter">A)</span> Sweet Caroline</div>
+            <div class="option" data-letter="B"><span class="letter">B)</span> Barbie Girl</div>
+            <div class="option" data-letter="C"><span class="letter">C)</span> Living on a Prayer</div>
+            <div class="option" data-letter="D"><span class="letter">D)</span> Don’t Stop Believin’</div>
+          </div>
+        </div>
+
+        <div class="question-card" data-question-id="q40">
+          <div class="question-text">
+            40. How did Brian accidentally ruin his ex’s college video project?
+          </div>
+          <div class="options">
+            <div class="option" data-letter="A"><span class="letter">A)</span> He deleted the file</div>
+            <div class="option" data-letter="B"><span class="letter">B)</span> He muted the audio</div>
+            <div class="option" data-letter="C"><span class="letter">C)</span> He burned a porno onto her presentation CD by mistake</div>
+            <div class="option" data-letter="D"><span class="letter">D)</span> He scratched the disc</div>
+          </div>
+        </div>
+
+        <div class="question-card" data-question-id="q41">
+          <div class="question-text">
+            41. What career did Brian work in for 10 years before quitting due to no health insurance?
+          </div>
+          <div class="options">
+            <div class="option" data-letter="A"><span class="letter">A)</span> TV news</div>
+            <div class="option" data-letter="B"><span class="letter">B)</span> Radio</div>
+            <div class="option" data-letter="C"><span class="letter">C)</span> Teaching</div>
+            <div class="option" data-letter="D"><span class="letter">D)</span> Retail management</div>
+          </div>
+        </div>
+
+        <div class="question-card" data-question-id="q42">
+          <div class="question-text">
+            42. Why did Brian start playing volleyball in high school?
+          </div>
+          <div class="options">
+            <div class="option" data-letter="A"><span class="letter">A)</span> He loved the sport growing up</div>
+            <div class="option" data-letter="B"><span class="letter">B)</span> His coach convinced him</div>
+            <div class="option" data-letter="C"><span class="letter">C)</span> His friends made a team</div>
+            <div class="option" data-letter="D"><span class="letter">D)</span> Because of a girl he had a crush on</div>
+          </div>
+        </div>
+
+        <div class="question-card" data-question-id="q43">
+          <div class="question-text">
+            43. What does Brian still remember from his first date with his wife?
+          </div>
+          <div class="options">
+            <div class="option" data-letter="A"><span class="letter">A)</span> Only the restaurant</div>
+            <div class="option" data-letter="B"><span class="letter">B)</span> Only the time</div>
+            <div class="option" data-letter="C"><span class="letter">C)</span> What she wore, the place, the time, and the songs he sang</div>
+            <div class="option" data-letter="D"><span class="letter">D)</span> Only the weather</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="footer-note">
+      Players: tap one option per question. You only get <strong>2 rewinds</strong> to change any answers. Host will reveal the correct answers during the show. 📱🎤
+    </div>
+  </div>
+
+  <script>
+    const DEFAULT_REWINDS = 2;
+    const STORAGE_KEY = 'retroTriviaState_v2';
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return { answers: {}, rewindsUsed: 0 };
+        const parsed = JSON.parse(raw);
+        // Backward compatibility in case it was just answers before
+        if (parsed && typeof parsed === 'object') {
+          if (parsed.answers) {
+            return {
+              answers: parsed.answers || {},
+              rewindsUsed: parsed.rewindsUsed || 0
+            };
+          } else {
+            // If it looks like an answers map
+            return { answers: parsed, rewindsUsed: 0 };
+          }
+        }
+      } catch (e) {}
+      return { answers: {}, rewindsUsed: 0 };
+    }
+
+    function saveState(state) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        // ignore
+      }
+    }
+
+    const state = loadState();
+
+    function updateRewindDisplay() {
+      const el = document.getElementById('rewind-display');
+      if (!el) return;
+      const remaining = Math.max(0, DEFAULT_REWINDS - (state.rewindsUsed || 0));
+      el.textContent = `Rewinds left: ${remaining}`;
+    }
+
+    function showNoRewindsMessage() {
+      alert('You have used all your rewinds. Your answers are locked in!');
+    }
+
+    updateRewindDisplay();
+
+    // Collapse/expand sections by clicking header
+    document.querySelectorAll('.person-section').forEach(section => {
+      const header = section.querySelector('.person-header');
+      header.addEventListener('click', (e) => {
+        // don't toggle if they clicked on an option
+        if (e.target.classList.contains('option') || e.target.closest('.option')) return;
+        section.classList.toggle('collapsed');
+      });
+    });
+
+    // Navigation buttons jump to sections
+    document.querySelectorAll('.nav button').forEach(button => {
+      button.addEventListener('click', () => {
+        const targetId = button.getAttribute('data-jump');
+        const section = document.getElementById(targetId);
+        if (section) {
+          section.classList.remove('collapsed');
+          section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      });
+    });
+
+    // Initialize questions and options
+    document.querySelectorAll('.question-card').forEach(card => {
+      const qid = card.getAttribute('data-question-id');
+      const options = card.querySelectorAll('.option');
+
+      // Restore saved selection
+      const savedLetter = state.answers[qid];
+      if (savedLetter) {
+        options.forEach(opt => {
+          if (opt.getAttribute('data-letter') === savedLetter) {
+            opt.classList.add('selected');
+          }
+        });
+      }
+
+      options.forEach(option => {
+        option.addEventListener('click', () => {
+          const letter = option.getAttribute('data-letter');
+          const current = state.answers[qid];
+
+          // If no answer yet, free selection
+          if (!current) {
+            options.forEach(o => o.classList.remove('selected'));
+            option.classList.add('selected');
+            state.answers[qid] = letter;
+            saveState(state);
+            return;
+          }
+
+          // If they tap the same answer again, do nothing
+          if (current === letter) {
+            return;
+          }
+
+          // They are trying to change an existing answer -> use a rewind
+          if (state.rewindsUsed >= DEFAULT_REWINDS) {
+            showNoRewindsMessage();
+            return;
+          }
+
+          // Allow change using a rewind
+          state.rewindsUsed += 1;
+          state.answers[qid] = letter;
+          options.forEach(o => o.classList.remove('selected'));
+          option.classList.add('selected');
+          saveState(state);
+          updateRewindDisplay();
+        });
+      });
+    });
+  </script>
+</body>
+</html>
